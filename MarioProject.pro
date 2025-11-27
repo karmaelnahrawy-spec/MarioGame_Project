@@ -9,15 +9,19 @@ CONFIG += c++17
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
 SOURCES += \
+    enemy.cpp \
     game.cpp \
     ground.cpp \
     main.cpp \
+    obstacle.cpp \
     player.cpp \
     startwindow.cpp
 
 HEADERS += \
+    enemy.h \
     game.h \
     ground.h \
+    obstacle.h \
     player.h \
     startwindow.h
 

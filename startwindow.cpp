@@ -19,7 +19,11 @@ void StartWindow::on_startButton_clicked()
     // Hide the start window
     this->hide();
 
-    // Open the game window
+    // Create the game
     Game *game = new Game();
     game->show();
+
+    // !!! ADD THIS LINE !!!
+    // This forces the game window to listen to the keyboard immediately
+    game->setFocus();
 }

@@ -14,11 +14,21 @@ public:
     void moveLeft();
     void moveRight();
     void jump();
-    void applyGravity();
+    void applyGravity(); // Handles physics + collisions
+
+    // New features for Milestone 1
+    int getLives() const;
+    void decreaseLife();
+    void resetPosition(); // If they fall off or die
 
 private:
     double yVelocity;
     bool isJumping;
+    int lives;
+
+    // Helper to prevent getting hit 60 times a second
+    bool isInvincible;
+    int invincibilityTimer;
 };
 
 #endif // PLAYER_H
