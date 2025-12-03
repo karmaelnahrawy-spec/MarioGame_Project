@@ -8,16 +8,37 @@
 
 Player::Player(QObject *parent)
     : QObject(parent),
-    QGraphicsPixmapItem(),
-    yVelocity(0),
+    yVelocity(0.0),
     isJumping(false),
-    lives(3), // Standard 3 lives
+    lives(3),
     isInvincible(false),
     invincibilityTimer(0)
 {
-    QPixmap temp(40, 50);
-    temp.fill(Qt::blue); // Mario is Blue for now
-    setPixmap(temp);
+    const int PlayerWidth = 100;
+    const int PlayerHeight = 100;
+
+    // Load the image from the resource
+    QPixmap playerImage(":/images/images/luigui.png");
+
+
+    // Check if the image loaded successfully
+    if (playerImage.isNull()) {
+        qDebug() << "Image is failing to load";
+    } else {
+        qDebug() << "Image loaded successfully!";
+    }
+
+    // Scale the image to desired size
+    QPixmap scaledImage = playerImage.scaled(
+        PlayerWidth,
+        PlayerHeight,
+        Qt::KeepAspectRatio,
+        Qt::SmoothTransformation
+        );
+
+    // Set the pixmap and initial position
+    setPixmap(scaledImage);
+    setPos(100, 100);
 }
 
 void Player::moveLeft()

@@ -3,6 +3,7 @@
 
 #include <QGraphicsPixmapItem>
 #include <QObject>
+#include <QPixmap>
 
 class Player : public QObject, public QGraphicsPixmapItem
 {
