@@ -1,33 +1,37 @@
-QT       += core gui
-
-greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
+QT       += core gui widgets multimedia
 
 CONFIG += c++17
 
-# You can make your code fail to compile if it uses deprecated APIs.
-# In order to do so, uncomment the following line.
-#DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
+TARGET = MarioProject
+TEMPLATE = app
 
 SOURCES += \
-    game.cpp \
-    ground.cpp \
     main.cpp \
+    startwindow.cpp \
+    game.cpp \
     player.cpp \
-    startwindow.cpp
+    ground.cpp \
+    obstacle.cpp \
+    enemy.cpp
 
 HEADERS += \
+    startwindow.h \
     game.h \
-    ground.h \
     player.h \
-    startwindow.h
+    ground.h \
+    obstacle.h \
+    enemy.h
 
 FORMS += \
     startwindow.ui
 
-# Default rules for deployment.
+RESOURCES += \
+    resources.qrc
+
+# Default deployment rules
 qnx: target.path = /tmp/$${TARGET}/bin
 else: unix:!android: target.path = /opt/$${TARGET}/bin
 !isEmpty(target.path): INSTALLS += target
 
-RESOURCES += \
-    resources.qrc
+DISTFILES += \
+    images/mario.png

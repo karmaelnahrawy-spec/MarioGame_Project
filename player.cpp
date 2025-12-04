@@ -1,30 +1,58 @@
 #include "player.h"
 #include <QPixmap>
-#include "ground.h"
-
-#include "player.h"
 #include <QBrush>
+#include <QList>
+#include <QDebug>
+#include "ground.h"
+#include "obstacle.h"
+#include "enemy.h"
 
 Player::Player(QObject *parent)
     : QObject(parent),
     QGraphicsPixmapItem(),
     yVelocity(0),
-    isJumping(false)
+    isJumping(false),
+    lives(3),
+    isInvincible(false),
+    invincibilityTimer(0)
 {
-    // TEMPORARY colored rectangle so you can see something
-    QPixmap temp(40, 50);
-    temp.fill(Qt::red);
-    setPixmap(temp);
+    // Make sure this path matches your resource tree exactly
+    QString path = ":/images/mario.png";
+    QPixmap skin(path);
+
+    if (skin.isNull()) {
+        qDebug() << "ERROR: Image failed to load at path:" << path;
+        QPixmap defaultSkin(150, 150);
+        defaultSkin.fill(Qt::blue);
+        setPixmap(defaultSkin);
+    }
+    else {
+        // Scale Mario to a good size for 720p resolution
+        setPixmap(skin.scaled(80, 80, Qt::KeepAspectRatio));
+    }
+}
+
+// FIX FOR VIBRATION: Simple collision box
+QPainterPath Player::shape() const
+{
+    QPainterPath path;
+    path.addRect(boundingRect());
+    return path;
 }
 
 void Player::moveLeft()
 {
     setX(x() - 5);
+    setTransformOriginPoint(boundingRect().center());
+    QTransform transform;
+    transform.scale(-1, 1);
+    setTransform(transform);
 }
 
 void Player::moveRight()
 {
-    setX(x() + 5);
+    setX(x() + 8);
+    setTransform(QTransform());
 }
 
 void Player::jump()
@@ -32,33 +60,67 @@ void Player::jump()
     if (!isJumping)
     {
         isJumping = true;
-        yVelocity = -12;  // upward force
+        yVelocity = -18; // Stronger jump for taller screen
     }
+}
+
+int Player::getLives() const { return lives; }
+
+void Player::resetPosition() {
+    setPos(100, 500);
+    yVelocity = 0;
+}
+
+void Player::decreaseLife() {
+    if(lives > 0) lives--;
 }
 
 void Player::applyGravity()
 {
-    // Apply gravity
-    yVelocity += 0.6;
+    yVelocity += 0.8;
     setY(y() + yVelocity);
 
-    // Check collisions
+    if(isInvincible) {
+        invincibilityTimer--;
+        if(invincibilityTimer <= 0) {
+            isInvincible = false;
+            setOpacity(1.0);
+        }
+    }
+
     QList<QGraphicsItem*> collisions = collidingItems();
 
-    for (QGraphicsItem* item : collisions)
+    // --- CRITICAL FIX: Use this loop style to stop the crash ---
+    for (int i = 0; i < collisions.size(); ++i)
     {
+        QGraphicsItem* item = collisions[i];
+
         Ground* g = dynamic_cast<Ground*>(item);
-        if (g)
+        if (g && yVelocity > 0)
         {
-            // Get ground's top surface in scene coordinates
-            qreal groundTop = g->y();
-
-            // Correct player position so they stand on top
-            setY(groundTop - boundingRect().height());
-
-            // Stop falling
-            yVelocity = 0;
-            isJumping = false;
+            if (y() < g->y() && (y() + boundingRect().height() - 5) < g->y() + g->boundingRect().height()) {
+                setY(g->y() - boundingRect().height());
+                yVelocity = 0;
+                isJumping = false;
+            }
         }
+
+        if (!isInvincible) {
+            Obstacle* ob = dynamic_cast<Obstacle*>(item);
+            Enemy* en = dynamic_cast<Enemy*>(item);
+
+            if (ob || en) {
+                decreaseLife();
+                isInvincible = true;
+                invincibilityTimer = 60;
+                setOpacity(0.5);
+                yVelocity = -10;
+            }
+        }
+    }
+
+    if (y() > 800) { // Increased death height for taller screen
+        decreaseLife();
+        resetPosition();
     }
 }
