@@ -1,14 +1,27 @@
 #include "ground.h"
 #include <QBrush>
+#include <QPixmap>
+#include <QDebug>
+#include <QPen> // <--- THIS WAS MISSING!
 
 Ground::Ground(int x, int y, int width, int height)
 {
-    // Draw a rectangle starting from (0,0)
+    // Define the shape
     setRect(0, 0, width, height);
-
-    // THEN move the whole item to the correct location
     setPos(x, y);
 
-    // Give it a color so we can see it
-    setBrush(QBrush(Qt::green));
+    // 1. Load the Brick Texture
+    QPixmap brickImage(":/images/brick3.png");
+
+    if (brickImage.isNull()) {
+        // Fallback: Green color if image is missing
+        setBrush(QBrush(Qt::green));
+    }
+    else {
+        // 2. Set the Texture
+        setBrush(QBrush(brickImage));
+    }
+
+    // Remove the black outline for a cleaner look
+    setPen(Qt::NoPen);
 }

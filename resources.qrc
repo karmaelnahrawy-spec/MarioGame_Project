@@ -1,3 +1,12 @@
 <RCC>
-    <qresource prefix="/prefix: /images"/>
+    <qresource prefix="/images">
+        <file>brick3.png</file>
+        <file>sky.png</file>
+        <file>ground.png</file>
+        <file>menu.png</file>
+        <file>goomba.png</file>
+        <file>Pipe.png</file>
+        <file>mario.png</file>
+        <file>SuperMarioSong.mp3</file>
+    </qresource>
 </RCC>
